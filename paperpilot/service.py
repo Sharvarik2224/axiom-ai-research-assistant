@@ -1,6 +1,6 @@
 
 from .config import settings
-from .store import search_chunks
+from .retrieval import hybrid_search
 
 
 def retrieve_evidence(
@@ -8,15 +8,13 @@ def retrieve_evidence(
     paper_id: str | None = None,
     top_k: int | None = None,
 ):
-    """Retrieve relevant passages with citation metadata."""
-
     if not question.strip():
-        raise ValueError("Question cannot be empty")
+        raise ValueError("Question cannot be empty.")
 
-    results = search_chunks(
+    results = hybrid_search(
         question=question,
-        top_k=top_k or settings.top_k,
         paper_id=paper_id,
+        top_k=top_k or settings.top_k,
     )
 
     evidence = []
@@ -24,22 +22,23 @@ def retrieve_evidence(
     for result in results:
         metadata = result["metadata"]
 
-        evidence.append({
-            "chunk_id": result["chunk_id"],
-            "text": result["text"],
-            "paper_id": metadata["paper_id"],
-            "title": metadata["title"],
-            "section": metadata["section"],
-            "page": metadata["page"],
-            "distance": result["distance"],
-        })
+        evidence.append(
+            {
+                "chunk_id": result["chunk_id"],
+                "text": result["text"],
+                "paper_id": metadata["paper_id"],
+                "title": metadata["title"],
+                "section": metadata["section"],
+                "page": metadata["page"],
+                "distance": result.get("distance"),
+                "rerank_score": result.get("rerank_score"),
+            }
+        )
 
     return evidence
 
 
 def format_evidence(evidence):
-    """Format retrieved passages for a future LLM prompt."""
-
     if not evidence:
         return "No relevant passages were retrieved."
 
