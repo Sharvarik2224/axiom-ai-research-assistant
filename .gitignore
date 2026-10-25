@@ -4,3 +4,44 @@ data/
 __pycache__/
 .pytest_cache/
 *.pyc
+
+# Environment variables and API keys
+.env
+.env.*
+!.env.example
+frontend/.env.local
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+
+# Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+
+# Local research data and vector database
+data/
+*.sqlite3
+
+# Local model caches
+.cache/
+model_cache/
+
+# Evaluation output
+evaluation_results/
+
+# Temporary files
+*.log
+*.tmp
+*.zip
+
+# Editor and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
